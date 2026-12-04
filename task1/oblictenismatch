@@ -1,0 +1,77 @@
+#include <iostream>
+#include <string>
+#include <cctype>
+using namespace std;
+enum Surface { Clay, Grass, Hard };
+struct MatchResult {
+    string player1;
+    string player2;
+    Surface surface;
+    int duration;
+};
+string surfaceName(Surface s) {
+    if (s == Clay) return "Clay";
+    if (s == Grass) return "Grass";
+    return "Hard";
+}
+string makeCode(const MatchResult& m) {
+    string code;
+    for (int i = 0; i < 3 && i < (int)m.player1.size(); i++) {
+        code += toupper((unsigned char)m.player1[i]);
+    }
+    code += "-";
+    for (int i = 0; i < 3 && i < (int)m.player2.size(); i++) {
+        code += toupper((unsigned char)m.player2[i]);
+    }
+    return code;
+}
+const MatchResult* longestOnSurface(const MatchResult* arr, int n, Surface s) {
+    const MatchResult* best = nullptr;
+    for (int i = 0; i < n; i++) {
+        if (arr[i].surface == s) {
+            if (best == nullptr || arr[i].duration > best->duration) {
+                best = &arr[i];
+            }
+        }
+    }
+    return best;
+}
+void calcStats(const MatchResult* arr, int n, double* avg, int* over120) {
+    int sum = 0;
+    *over120 = 0;
+
+    for (int i = 0; i < n; i++) {
+        sum += arr[i].duration;
+        if (arr[i].duration > 120) {
+            (*over120)++;
+        }
+    }
+
+    *avg = (n > 0) ? (double)sum / n : 0.0;
+}
+int main() {
+    setlocale(LC_ALL, "");
+    int n = 3;
+    MatchResult* matches = new MatchResult[n];
+    matches[0] = { "Alcaraz", "Sinner", Hard, 185 };
+    matches[1] = { "Djokovic", "Nadal", Clay, 140 };
+    matches[2] = { "Medvedev", "Fritz", Grass, 95 };
+    for (int i = 0; i < n; i++) {
+        cout << makeCode(matches[i]) << " | "
+            << surfaceName(matches[i].surface) << " | "
+            << matches[i].duration << " min\n";
+    }
+    const MatchResult* bestHard = longestOnSurface(matches, n, Hard);
+    if (bestHard != nullptr) {
+        cout << "\nthe longer match in Hard: "
+            << bestHard->player1 << "-" << bestHard->player2
+            << " (" << bestHard->duration << " min)\n";
+    }
+    double avg;
+    int over120;
+    calcStats(matches, n, &avg, &over120);
+    cout << "averege time: " << avg << " хв\n";
+    cout << "Match longer that 120 min: " << over120 << "\n";
+    delete[] matches;
+    return 0;
+}
